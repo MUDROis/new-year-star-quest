@@ -1,4 +1,4 @@
-name: Deploy to Timeweb (английский)
+name: Deploy Star Quest to Timeweb
 
 on:
   workflow_dispatch:
@@ -11,29 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Remove hosting stub (index.htm)
+      - name: Upload project page
         env:
           FTP_HOST: ${{ secrets.TIMEWEB_FTP_HOST }}
           FTP_USER: ${{ secrets.TIMEWEB_FTP_USER }}
           FTP_PASS: ${{ secrets.TIMEWEB_FTP_PASS }}
         run: |
-          curl -sS --list-only --connect-timeout 20 --max-time 60 \
+          curl --fail --show-error --silent \
+            --connect-timeout 20 --max-time 180 \
             --user "${FTP_USER}:${FTP_PASS}" \
-            -Q "-DELE index.htm" \
-            "ftp://$FTP_HOST/english/public_html/" || echo "(index.htm не найден)"
-
-      - name: Deploy to /english/public_html/
-        env:
-          NODE_OPTIONS: --dns-result-order=ipv4first
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.TIMEWEB_FTP_HOST }}
-          username: ${{ secrets.TIMEWEB_FTP_USER }}
-          password: ${{ secrets.TIMEWEB_FTP_PASS }}
-          port: 21
-          protocol: ftp
-          server-dir: /english/public_html/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
+            --upload-file index.html \
+            "ftp://${FTP_HOST}/english/public_html/new-year-star-quest.html"
